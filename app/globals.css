@@ -1563,3 +1563,134 @@ body { padding-bottom: 72px; }
   .lang-switch { transition: opacity .2s ease; }
   .lang-switch.is-hidden { transform: none; }
 }
+
+/* ---------- ask AI (hero trigger + chat panel) ---------- */
+/* Floating AI button: sits above the KO/EN switch on every page. */
+/* --fab-drop = distance down into the KO/EN switch's spot (its bottom offset minus the switch's). */
+.ask-fab { --fab-drop: 52px; --fab-y: 0px; --fab-scale: 1; position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 45; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transform: translateY(var(--fab-y)) scale(var(--fab-scale)); transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+.ask-fab:hover { --fab-scale: 1.06; }
+.ask-fab:active { --fab-scale: .96; }
+/* KO/EN switch hidden on scroll down → orb takes its place; it comes back → orb is pushed up again. */
+.lang-switch.is-hidden ~ .ask-fab { --fab-y: var(--fab-drop); }
+.ask-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Gone at once when the panel opens, so its glow never shows through the panel over the input while it slides in. */
+.ask-fab.is-open { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
+.ask-fab-orb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.ask-fab-tip { position: absolute; right: calc(100% + 10px); top: 50%; transform: translate(6px, -50%); white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid rgba(22,23,26,.08); box-shadow: 0 6px 20px rgba(22,23,26,.08); color: var(--ink); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.ask-fab:hover .ask-fab-tip, .ask-fab:focus-visible .ask-fab-tip { opacity: 1; transform: translate(0, -50%); }
+
+/* ---------- AI orb (app/components/AIOrb.tsx) ----------
+   Where things live:
+   · colours ............ background of .ai-orb-layer-<name> .ai-orb-blob (every blob fades to transparent itself — no disc edges)
+   · soft edge .......... .ai-orb-mask = the one radial mask on the composited layers. --orb-r is the visible radius
+                          (share of the box half-width); fading starts at ~66% of it and eases out over several stops
+   · blob softness ...... --orb-blur (fraction of the orb size, per blob; there is no blur or glow on the whole orb)
+   · pointer travel ..... --orb-follow (whole silhouette, 0 = fixed) and --depth per layer, px for a 200px orb (scaled)
+   · idle speed ......... --dur per layer (8–12s) */
+.ai-orb {
+  --orb-r: 80%; --orb-blur: .03; --orb-follow: 0px; --orb-speed: 1;
+  position: relative; display: block; flex: none; width: var(--orb-size); height: var(--orb-size); pointer-events: none;
+}
+.ai-orb.is-thinking { --orb-speed: .4; }
+.ai-orb-follow { position: absolute; inset: 0; transform: translate3d(calc(var(--px, 0) * var(--orb-follow) * var(--orb-scale)), calc(var(--py, 0) * var(--orb-follow) * var(--orb-scale)), 0); }
+.ai-orb-mask {
+  position: absolute; inset: 0;
+  --orb-m: radial-gradient(circle closest-side,
+    #000 0, #000 calc(var(--orb-r) * .66),
+    rgba(0,0,0,.86) calc(var(--orb-r) * .74), rgba(0,0,0,.6) calc(var(--orb-r) * .82),
+    rgba(0,0,0,.32) calc(var(--orb-r) * .9), rgba(0,0,0,.1) calc(var(--orb-r) * .96), transparent var(--orb-r));
+  -webkit-mask: var(--orb-m); mask: var(--orb-m);
+}
+.ai-orb-layer { position: absolute; inset: 0; transform: translate3d(calc(var(--px, 0) * var(--depth, 0px) * var(--orb-scale)), calc(var(--py, 0) * var(--depth, 0px) * var(--orb-scale)), 0); will-change: transform; }
+.ai-orb-blob { position: absolute; border-radius: 50%; filter: blur(calc(var(--orb-size) * var(--orb-blur))); animation: var(--drift) calc(var(--dur) * var(--orb-speed)) ease-in-out infinite alternate; }
+/* Base: violet centre easing into indigo, then to transparent well inside the mask — no edge of its own. */
+.ai-orb-layer-base { --depth: 2px; }
+.ai-orb-layer-base .ai-orb-blob { inset: 0; background: radial-gradient(closest-side, #7b4dff 0%, #6e48f6 36%, rgba(86,66,232,.92) 56%, rgba(78,62,226,.6) 70%, rgba(78,62,226,.22) 82%, rgba(78,62,226,0) 92%); --drift: orb-drift-a; --dur: 12s; }
+/* Indigo upper-left and blue lower-right: the sides opposite the accents, so colour runs asymmetrically. */
+.ai-orb-layer-indigo { --depth: 8px; }
+.ai-orb-layer-indigo .ai-orb-blob { left: 8%; top: 8%; width: 56%; height: 52%; background: radial-gradient(closest-side, rgba(62,58,214,.85), rgba(62,58,214,.4) 55%, rgba(62,58,214,0)); --drift: orb-drift-b; --dur: 10.5s; }
+.ai-orb-layer-blue { --depth: 9px; }
+.ai-orb-layer-blue .ai-orb-blob { left: 46%; top: 44%; width: 46%; height: 46%; background: radial-gradient(closest-side, rgba(46,66,236,.8), rgba(46,66,236,.35) 55%, rgba(46,66,236,0)); --drift: orb-drift-c; --dur: 9.5s; }
+/* Accents: cyan lower-left with a wide overlap into the violet, pink upper-right pulled in from the rim. */
+.ai-orb-layer-cyan { --depth: 12px; }
+.ai-orb-layer-cyan .ai-orb-blob { left: 10%; top: 44%; width: 52%; height: 46%; background: radial-gradient(closest-side, #55d9f5 0%, rgba(85,217,245,.78) 30%, rgba(98,160,248,.4) 62%, rgba(110,120,250,0) 100%); --drift: orb-drift-d; --dur: 8s; }
+.ai-orb-layer-pink { --depth: 11px; }
+.ai-orb-layer-pink .ai-orb-blob { left: 42%; top: 16%; width: 46%; height: 42%; background: radial-gradient(closest-side, #d66df3 0%, rgba(214,109,243,.75) 30%, rgba(176,96,248,.38) 62%, rgba(150,88,252,0) 100%); --drift: orb-drift-e; --dur: 11s; }
+/* Violet core keeps the centre purple. */
+.ai-orb-layer-core { --depth: 10px; }
+.ai-orb-layer-core .ai-orb-blob { left: 28%; top: 28%; width: 44%; height: 44%; background: radial-gradient(closest-side, #8f4dff 0%, rgba(123,77,255,.7) 45%, rgba(123,77,255,0)); --drift: orb-drift-f; --dur: 9s; }
+@keyframes orb-drift-a { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(8deg) scale(1.03); } 100% { transform: rotate(-6deg) scale(.98); } }
+@keyframes orb-drift-b { 0% { transform: translate(0, 0) scale(1); } 40% { transform: translate(6%, -5%) scale(1.06); } 100% { transform: translate(-4%, 6%) scale(.96); } }
+@keyframes orb-drift-c { 0% { transform: translate(0, 0) scale(1); } 45% { transform: translate(-7%, -4%) scale(1.05); } 100% { transform: translate(4%, 5%) scale(.97); } }
+@keyframes orb-drift-d { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(10%, -8%) scale(1.12); } 100% { transform: translate(-6%, 4%) scale(.92); } }
+@keyframes orb-drift-e { 0% { transform: translate(0, 0) scale(1); } 55% { transform: translate(-9%, 8%) scale(1.1); } 100% { transform: translate(6%, -5%) scale(.94); } }
+@keyframes orb-drift-f { 0% { transform: translate(0, 0) scale(1); } 35% { transform: translate(5%, 6%) scale(1.06); } 100% { transform: translate(-6%, -4%) scale(.97); } }
+
+.ask-layer { position: fixed; inset: 0; z-index: 60; }
+.ask-backdrop { position: absolute; inset: 0; background: rgba(22,23,26,.28); animation: ask-fade .2s ease both; }
+.ask-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); display: flex; flex-direction: column; background: var(--paper); border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(22,23,26,.10); animation: ask-slide .28s cubic-bezier(.16,1,.3,1) both; }
+@keyframes ask-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ask-slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.ask-head { display: flex; align-items: flex-start; gap: 12px; padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+.ask-head-orb { margin: -8px -6px -8px -8px; }
+.ask-head-text { flex: 1; min-width: 0; }
+.ask-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.ask-notice { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ask-close { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); font-size: 20px; line-height: 1; color: var(--ink); }
+.ask-close:hover { border-color: var(--line-strong); }
+
+.ask-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.ask-suggestions > p { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ask-suggestions ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ask-suggestions button { width: 100%; text-align: left; font-size: 14px; line-height: 1.55; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: border-color .15s ease, color .15s ease; }
+.ask-suggestions button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.ask-suggestions button:disabled { opacity: .5; cursor: default; }
+
+.ask-msg { font-size: 14.5px; line-height: 1.7; }
+.ask-msg-user { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--ink); color: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-msg-ai { align-self: stretch; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); overflow-wrap: anywhere; }
+.ask-msg-ai p { margin: 0; }
+.ask-msg-ai p + p { margin-top: 10px; }
+.ask-links { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ask-links > p { margin: 0 0 6px !important; font-size: 12px; font-weight: 600; color: var(--muted); }
+.ask-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ask-links a { font-size: 14px; font-weight: 600; color: var(--accent); }
+.ask-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.ask-loading { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.ask-dots { display: inline-flex; gap: 4px; }
+.ask-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .35; animation: ask-dot 1s ease-in-out infinite; }
+.ask-dots i:nth-child(2) { animation-delay: .15s; }
+.ask-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes ask-dot { 0%, 100% { opacity: .35; transform: none; } 50% { opacity: 1; transform: translateY(-2px); } }
+
+.ask-error { padding: 12px 14px; border: 1px solid #f1c9c9; border-radius: 12px; background: #fdf3f3; font-size: 14px; line-height: 1.6; }
+.ask-error p { margin: 0; }
+.ask-error button { margin-top: 8px; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); }
+.ask-error button:hover { border-color: var(--ink); }
+
+.ask-form { display: flex; align-items: flex-end; gap: 8px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+.ask-form textarea { flex: 1; resize: none; min-height: 48px; max-height: 140px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font: inherit; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.ask-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.ask-form button { flex: none; height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface); font-size: 14px; font-weight: 600; }
+.ask-form button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+.ask-form button:disabled { opacity: .4; cursor: default; }
+
+@media (max-width: 640px) {
+  .ask-fab { --fab-drop: 50px; right: max(16px, env(safe-area-inset-right)); bottom: calc(66px + env(safe-area-inset-bottom)); width: 60px; height: 60px; }
+  .ask-fab-tip { display: none; }
+  .ask-panel { width: 100vw; height: 100dvh; border-left: 0; box-shadow: none; animation-name: ask-rise; }
+  .ask-head { padding: calc(16px + env(safe-area-inset-top)) 16px 14px; }
+  .ask-log { padding: 16px; }
+  .ask-form textarea { font-size: 16px; }
+  @keyframes ask-rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-panel, .ask-backdrop { animation: none; }
+  .ai-orb-blob { animation: none; }
+  .ai-orb-follow, .ai-orb-layer { transform: none; }
+  .ask-fab, .ask-fab-tip { transition: opacity .2s ease; }
+  .ask-fab, .ask-fab:hover, .ask-fab:active { --fab-scale: 1; }
+  .ask-dots i { animation: none; opacity: .7; }
+}
