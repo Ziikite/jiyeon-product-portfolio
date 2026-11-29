@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { redisPipeline } from "@/app/lib/chat/redis";
 
 // Fixed-window limits per visitor. With Upstash Redis configured (Vercel Marketplace), counts are shared
 // across all serverless instances; without it, each instance counts in memory (best effort only).
@@ -44,9 +45,6 @@ function hitMemory(key: string, w: Window, now: number) {
 }
 
 async function hitRedis(key: string, ws: Window[], now: number): Promise<number[] | null> {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (!url || !token) return null;
   const commands = ws.flatMap((w) => {
     const k = `chat:rl:${w.name}:${key}:${Math.floor(now / 1000 / w.seconds)}`;
     return [
@@ -54,20 +52,8 @@ async function hitRedis(key: string, ws: Window[], now: number): Promise<number[
       ["EXPIRE", k, String(w.seconds)],
     ];
   });
-  try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify(commands),
-      cache: "no-store",
-      signal: AbortSignal.timeout(2000),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { result?: unknown }[];
-    return ws.map((_, i) => Number(data[i * 2]?.result));
-  } catch {
-    return null; // Redis unreachable: fall back to the in-memory counter.
-  }
+  const results = await redisPipeline(commands);
+  return results ? ws.map((_, i) => Number(results[i * 2])) : null; // null → in-memory fallback
 }
 
 export async function checkRateLimit(key: string): Promise<{ ok: true } | { ok: false; retryAfter: number }> {

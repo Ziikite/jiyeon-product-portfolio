@@ -22,7 +22,20 @@ npm run dev
 모든 페이지 오른쪽 아래의 플로팅 오브("지연PT에게 물어보기")는 `POST /api/chat`(`app/api/chat/route.ts`)을 부릅니다.
 서버가 OpenAI Responses API에 `app/lib/knowledge/*.md`(검토를 마친 공개 문서)만 참고 자료로 넘기고,
 답변과 관련 프로젝트 ID를 JSON 스키마로 받아 검증합니다. 서버에 등록된 ID(`app/lib/chat/projects.ts`)만
-공개 링크로 바뀌고, 답변 속 HTML·URL은 지운 뒤 일반 텍스트로만 보여 줍니다. 대화 DB나 원문 로그는 남기지 않습니다.
+공개 링크로 바뀌고, 답변 속 HTML·URL은 지운 뒤 일반 텍스트로만 보여 줍니다.
+
+### 질문 기록
+
+방문자 질문은 익명으로 Upstash Redis에 90일 동안 남습니다(`app/lib/chat/questionLog.ts`).
+저장하는 것: 질문(이메일·전화번호·9자리 이상 숫자는 가림), 시각, 언어, 답변 성공 여부, 답에 붙은 프로젝트 ID.
+저장하지 않는 것: IP·방문자 식별값, 대화 이력, AI 답변. 서버 로그에도 질문 원문은 남기지 않습니다.
+저장은 응답을 보낸 뒤(`after`) 처리해 응답 속도에 영향이 없고, Redis 변수가 없으면 기록하지 않습니다.
+
+```bash
+npm run chat:log              # 최근 7일
+npm run chat:log -- 30        # 최근 30일
+npm run chat:log -- 30 csv > questions.csv
+```
 
 ### 환경변수
 
@@ -53,7 +66,7 @@ npm run dev
 
 ```bash
 npm run build
-node scripts/chat-mock-test.mjs
+npm run test:chat
 ```
 
 ## 배포

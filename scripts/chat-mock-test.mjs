@@ -13,6 +13,19 @@ const RATE_PER_MINUTE = 30;
 
 const calls = [];
 let errorHits = 0;
+// Fake Upstash Redis (REST /pipeline) so the rate limiter and the question log run end to end.
+const redis = new Map();
+const redisCalls = [];
+function runRedis(cmd) {
+  const [op, key, ...args] = cmd;
+  redisCalls.push(cmd);
+  if (op === "INCR") { const v = (Number(redis.get(key)) || 0) + 1; redis.set(key, v); return v; }
+  if (op === "EXPIRE") return 1;
+  if (op === "RPUSH") { const l = redis.get(key) ?? []; l.push(...args); redis.set(key, l); return l.length; }
+  if (op === "LRANGE") return redis.get(key) ?? [];
+  return null;
+}
+const loggedQuestions = () => [...redis.entries()].filter(([k]) => k.startsWith("chat:log:")).flatMap(([, v]) => v).map((x) => JSON.parse(x));
 
 function responseBody(text, status = "completed") {
   return {
@@ -50,6 +63,12 @@ const mock = createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
+    if (req.url === "/pipeline") {
+      const cmds = JSON.parse(raw || "[]");
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(cmds.map((c) => ({ result: runRedis(c) }))));
+      return;
+    }
     const body = JSON.parse(raw || "{}");
     calls.push({ url: req.url, auth: req.headers.authorization, body });
     const question = body.input?.at(-1)?.content ?? "";
@@ -98,7 +117,7 @@ const app = spawn("npx", ["next", "start", "-p", String(APP_PORT), "-H", "127.0.
     OPENAI_REASONING_EFFORT: "",
     CHAT_RATE_LIMIT_PER_MINUTE: String(RATE_PER_MINUTE),
     CHAT_RATE_LIMIT_PER_DAY: "1000",
-    UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "",
+    UPSTASH_REDIS_REST_URL: `http://127.0.0.1:${MOCK_PORT}`, UPSTASH_REDIS_REST_TOKEN: "mock-redis-token", KV_REST_API_URL: "", KV_REST_API_TOKEN: "",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -194,7 +213,24 @@ try {
   r = await post({ question: "rate" }, { ip: "10.9.9.10" });
   check("다른 방문자는 영향 없음", r.status === 200);
 
-  // 8. Server log never contains visitor text or the key.
+  // 8. Anonymous question log (stored after the response, via after()).
+  await post({ question: "[mask] 연락은 jiyeon.test@example.com 이나 010-1234-5678, 카드 1234 5678 9012 3456 로 주세요" }, { ip: "10.7.7.7" });
+  await new Promise((r) => setTimeout(r, 800));
+  const logs = loggedQuestions();
+  check("레이트 리밋이 Redis로 집계됨", redisCalls.some((c) => c[0] === "INCR" && String(c[1]).startsWith("chat:rl:")));
+  check("정상 답변 질문 기록", logs.some((l) => l.q === "GLN에서 무엇을 바꿨나요?" && l.ok === true && l.locale === "ko"), JSON.stringify(logs.slice(0, 2)));
+  check("링크된 프로젝트 ID 기록", logs.some((l) => l.q === "GLN에서 무엇을 바꿨나요?" && JSON.stringify(l.ids) === JSON.stringify(["gln-faq", "intro", "clas-conversion"])));
+  check("영어 질문은 locale en", logs.some((l) => l.locale === "en"));
+  check("모델 실패도 ok:false로 기록", logs.some((l) => l.q === "[error]" && l.ok === false) && logs.some((l) => l.q === "[badjson]" && l.ok === false));
+  const masked = logs.find((l) => l.q.startsWith("[mask]"));
+  check("이메일·전화·카드번호 가림", masked && !/@|010-1234|1234 5678 9012/.test(masked.q) && masked.q.includes("[이메일]") && masked.q.includes("[전화번호]") && masked.q.includes("[숫자]"), masked?.q);
+  check("검증 실패 요청은 기록 안 함", !logs.some((l) => l.q === "a".repeat(501) || l.q.length > 500) && !logs.some((l) => l.q === "hi"));
+  check("레이트 리밋에 막힌 요청은 기록 안 함", logs.filter((l) => l.q === "rate").length === RATE_PER_MINUTE + 1, String(logs.filter((l) => l.q === "rate").length));
+  const raw = JSON.stringify(logs);
+  check("IP·대화 이력·AI 답변은 저장 안 함", !/10\.\d+\.\d+\.\d+/.test(raw) && !raw.includes("안녕하세요") && !raw.includes("문제\\n\\n근거") && logs.every((l) => Object.keys(l).sort().join() === "ids,locale,ok,q,t"));
+  check("하루 단위 키 + 90일 만료", redisCalls.some((c) => c[0] === "EXPIRE" && String(c[1]).startsWith("chat:log:") && c[2] === String(90 * 86400)));
+
+  // 9. Server log never contains visitor text or the key.
   check("서버 로그에 질문 원문·키 없음", !appLog.includes("[inject]") && !appLog.includes(FAKE_KEY) && !appLog.includes("GLN에서 무엇을"));
 } catch (e) {
   console.error(e);

@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "chat:log": "node --env-file=.env.local scripts/chat-log.mjs",
+    "test:chat": "node scripts/chat-mock-test.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4.2.1",

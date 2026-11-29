@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import OpenAI from "openai";
 import { buildInstructions } from "@/app/lib/chat/knowledge";
 import { CHAT_LIMITS, type ChatErrorCode, type ChatResponse } from "@/app/lib/chat/limits";
 import { PROJECT_IDS, linksFor } from "@/app/lib/chat/projects";
+import { logQuestion } from "@/app/lib/chat/questionLog";
 import { checkRateLimit, visitorKey } from "@/app/lib/chat/rateLimit";
 import { parseChatRequest, sanitizeAnswer } from "@/app/lib/chat/validate";
 
@@ -69,6 +71,9 @@ export async function POST(request: Request) {
   if (!process.env.OPENAI_API_KEY) return fail("not_configured", 503);
 
   const { question, history, locale } = parsed.value;
+  // Anonymous question log (see questionLog.ts). Runs after the response is sent; never blocks or fails it.
+  const record = (ok: boolean, ids: string[] = []) =>
+    after(() => logQuestion({ question, locale, ok, ids }).catch(() => {}));
   const client = new OpenAI({ timeout: 30_000, maxRetries: 1 });
 
   try {
@@ -87,6 +92,7 @@ export async function POST(request: Request) {
 
     if (response.status !== "completed" || !response.output_text) {
       console.error("[chat] incomplete response", response.status, response.incomplete_details?.reason ?? "");
+      record(false);
       return fail("upstream", 502);
     }
 
@@ -95,18 +101,24 @@ export async function POST(request: Request) {
       data = JSON.parse(response.output_text);
     } catch {
       console.error("[chat] response was not JSON");
+      record(false);
       return fail("upstream", 502);
     }
     const answer = typeof data.answer === "string" ? sanitizeAnswer(data.answer) : "";
-    if (!answer) return fail("upstream", 502);
+    if (!answer) {
+      record(false);
+      return fail("upstream", 502);
+    }
 
     const payload: ChatResponse = {
       answer,
       links: linksFor(data.project_ids, locale, CHAT_LIMITS.linksPerAnswer),
     };
+    record(true, payload.links.map((l) => l.id));
     return Response.json(payload, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Log only the error class and status, never the visitor's text.
+    // Server logs get only the error class and status, never the visitor's text.
+    record(false);
     const status = error instanceof OpenAI.APIError ? error.status : undefined;
     console.error("[chat] OpenAI request failed", error instanceof Error ? error.name : "unknown", status ?? "");
     return fail("upstream", 502);
