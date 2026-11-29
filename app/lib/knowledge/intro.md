@@ -1,0 +1,82 @@
+---
+id: intro
+title: 김지연 소개
+portfolio_path: /about
+public_link: 없음
+sources:
+  - 공개 사이트 메인(/)·About(/about) — app/lib/data.ts, app/components/TypingTagline.tsx
+  - 공개 이력서 PDF(사이트 상단 Resume 메뉴)
+---
+
+# 김지연 (Jiyeon Kim) 소개
+
+## 메인 카피
+
+“정의되지 않은 문제를 사용자 리서치와 데이터로 구조화해 서비스 개선으로 연결하는 기획자”
+
+## 기본 정보
+
+- 이름: 김지연 (Jiyeon Kim)
+- 직무: Service Planner · UX Researcher
+- 활동 지역: Seoul, Korea
+- 경험 도메인: 핀테크, 클라우드, 모빌리티, 커머스, 딜리버리
+- 딜리버리, 커머스, 핀테크, 클라우드 등 도메인이 다른 6개 프로젝트에서 정성·정량적으로 9,295명 이상의 사용자 데이터를 분석했습니다. (이력서 기준)
+
+## 경력
+
+출처: 사이트 About 경력(Dignify 제외)과 공개 이력서. 두 자료의 회사명·직무·기간이 일치하는 항목만 적었습니다. Dignify는 이력서에만 있습니다.
+
+| 기간 | 회사 | 직무 | 관련 문서 |
+|---|---|---|---|
+| 2026.09 — | Dignify | PM | `dignify-onboarding` |
+| 2026.04 — 2026.08 | 우아한형제들 (사용자경험분석팀) | UX Researcher | `woowa-research-dashboard`, `woowa-group-order-ut` |
+| 2025.09 — 2026.03 | GLN 인터내셔널 | Product Designer | `gln-faq`, `gln-medipay` |
+| 2024.10 — 2025.07 | 한양대에리카 산학협력단 | 연구원 | — |
+| 2024.02 — 2024.09 | 티맥스클라우드 | UX Manager | `clas-conversion`, `cloud-migration` |
+| 2022.12 — 2023.08 | 한국 GM · 산학 프로젝트 | PM | `gm-voice-ux` |
+| 2022.04 — 2022.08 | 한국 GM · 산학 프로젝트 | 연구원 | `gm-ev-charging` |
+
+- 우아한형제들 부서명(사용자경험분석팀)은 이력서에만 나옵니다.
+- 우아한형제들 업무의 수치는 회사 대외비라 공개하지 않습니다.
+
+## 프로젝트별 본인 기여도 (본인 확인)
+
+| 프로젝트 | 기여도 |
+|---|---|
+| GLN FAQ 개선 (`gln-faq`) | 단독 수행 |
+| CLAS 전환율 개선 (`clas-conversion`) | 약 90% |
+| 클라우드 신사업 기획 (`cloud-migration`) | 약 80% |
+| 자동차 음성 인식 UX (`gm-voice-ux`) | 약 80%, PM |
+| 전기차 충전 서비스 UX (`gm-ev-charging`) | 약 70%, 연구원으로 기획·디자인·리서치 |
+| 우아한형제들 리서치 대시보드 (`woowa-research-dashboard`) | 단독 기획·구축 |
+| Dignify 온보딩 개선 (`dignify-onboarding`) | 기획·분석 본인, 개발은 개발 담당 |
+
+## 사이트에 있는 프로젝트 상세 페이지
+
+| 프로젝트 ID | 제목 | 회사 | 경로 |
+|---|---|---|---|
+| gln-faq | 불안을 줄여주는 FAQ UX Writing 개선 | GLN 인터내셔널 | /projects/gln-faq |
+| clas-conversion | 전환율 개선을 위한 통합 클라우드 서비스 페이지 개선 | 티맥스클라우드 | /projects/clas-conversion |
+| cloud-migration | 서비스의 진입장벽을 낮추는 클라우드 신사업 서비스 기획 | 티맥스클라우드 | /projects/cloud-migration |
+| gm-voice-ux | 지속 사용을 위한 자동차 음성 인식 UX 설계 | 한국 GM · 산학 프로젝트 | /projects/gm-voice-ux |
+| gm-ev-charging | 전기차 충전의 불안함을 줄여주는 충전 예약 및 휴식 라운지 서비스 UX | 한국 GM · 산학 프로젝트 | /projects/gm-ev-charging |
+
+영어 페이지는 같은 경로 앞에 `/en`을 붙입니다. 예: `/en/projects/gln-faq`
+
+## 학력
+
+- 연세대학교 UX, 2022–2024. 우수 졸업. 졸업논문: 자율주행의 제어권 전환 시 사용자 반응 연구
+- 한양대학교 ERICA 경영학부·디자인테크놀로지, 2018–2022
+
+## 중요하게 생각하는 것과 일하는 방식
+
+출처: 사이트 About 페이지. 본인이 직접 쓴 문장입니다.
+
+- 데이터는 사람을 이해하는 또 하나의 언어입니다. — 숫자는 결론이 아니라 사람에게 다가가는 단서라고 생각합니다.
+- 기본기가 있으면 낯선 길도 내려올 수 있습니다. — 새로운 도메인이나 처음 보는 도구 앞에서도 문제를 정의하고 사용자를 확인하는 기본으로 돌아갑니다.
+- 확신보다 확인을 먼저 합니다. — 무엇을 확인했고 무엇을 아직 모르는지 구분합니다.
+- 먼저 만들어 보고 판단합니다. — 구현은 맡기더라도 무엇을 만들지, 무엇을 지표로 삼을지 판단하는 일은 본인 몫으로 둡니다.
+
+## 연락
+
+- 사이트 상단 메뉴 "Let's talk"(이메일), "Resume"(이력서 PDF)
