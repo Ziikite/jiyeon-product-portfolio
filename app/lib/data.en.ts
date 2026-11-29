@@ -82,8 +82,8 @@ export const career: CareerEntry[] = [
       {
         heading: "Exploratory research to improve Group Order, an underused service",
         bullets: [
-          "Planned and ran two rounds of remote usability tests with 4 hosts and 4 participants to tackle low repeat use (63.1% of hosts used it only once) and usability issues from entry to settlement",
-          "Built hypotheses and task scenarios around a four-step journey (entry / checking status / completing the order / splitting the bill) and cross-checked them against quantitative data (310K Group Order attempts)",
+          "Planned and ran two rounds of remote usability tests with hosts and participants (headcount confidential) to tackle low repeat use (share of one-time hosts confidential) and usability issues from entry to settlement",
+          "Built hypotheses and task scenarios around a four-step journey (entry / checking status / completing the order / splitting the bill) and cross-checked them against quantitative data (Group Order attempt volume confidential)",
           "Found shared failure patterns: hosts never got in because they didn't know the feature existed, participants misread the term “Confirm menu,” and the “Complete” button in bill splitting was often misunderstood",
         ],
       },
@@ -91,7 +91,7 @@ export const career: CareerEntry[] = [
         heading: "Planning and launching a research dashboard to grow research across the company",
         bullets: [
           "Organized research data scattered across Google Sheets and Jira and tallied by hand every month, and planned a research dashboard to hit the OKR for employee research participation",
-          "Designed an n8n workflow that automatically collects and syncs Jira and Sheets data (refreshing every 15 minutes)",
+          "Designed an n8n workflow that automatically collects and syncs Jira and Sheets data (refresh interval confidential)",
           "Defined key metrics — participation status, activity trends, Baemin Voice Day participation rate — and designed the screens",
           "Unified the research ID scheme so incidence, cost, and participation data link up automatically",
         ],

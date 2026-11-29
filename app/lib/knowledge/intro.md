@@ -26,11 +26,11 @@ sources:
 
 ## 경력
 
-출처: 사이트 About 경력(Dignify 제외)과 공개 이력서. 두 자료의 회사명·직무·기간이 일치하는 항목만 적었습니다. Dignify는 이력서에만 있습니다.
+출처: 사이트 About 경력(Dignify 제외)과 공개 이력서. 두 자료의 회사명·직무·기간이 일치하는 항목만 적었습니다. Dignify는 이력서에만 있습니다. Dignify는 사이드 프로젝트로 PM을 맡고 있습니다. (본인 확인)
 
 | 기간 | 회사 | 직무 | 관련 문서 |
 |---|---|---|---|
-| 2026.09 — | Dignify | PM | `dignify-onboarding` |
+| 2026.09 — | Dignify (사이드 프로젝트) | PM | `dignify-onboarding` |
 | 2026.04 — 2026.08 | 우아한형제들 (사용자경험분석팀) | UX Researcher | `woowa-research-dashboard`, `woowa-group-order-ut` |
 | 2025.09 — 2026.03 | GLN 인터내셔널 | Product Designer | `gln-faq`, `gln-medipay` |
 | 2024.10 — 2025.07 | 한양대에리카 산학협력단 | 연구원 | — |
@@ -98,7 +98,7 @@ sources:
 
 ### 사이드 프로젝트
 
-- Dignify(`dignify-onboarding`)를 사이드 프로젝트로 시작했습니다. 새로운 서비스를 만들고, 작더라도 실제 사용자를 확인해 보고 싶었기 때문입니다.
+- 사이드 프로젝트로 Dignify(`dignify-onboarding`)의 PM을 맡고 있습니다. 새로운 서비스를 만들고, 작더라도 실제 사용자를 확인해 보고 싶어서 시작했습니다.
 - App Store에서 "Dignify Music"으로 찾을 수 있습니다.
 
 ### 자주 묻는 질문
@@ -111,7 +111,7 @@ sources:
 
 #### 사이드 프로젝트는 왜 시작했나요?
 
-- 핵심 답변: 새로운 서비스를 만들고, 작더라도 실제 사용자를 확인해 보고 싶어서 Dignify를 시작했습니다.
+- 핵심 답변: 새로운 서비스를 만들고, 작더라도 실제 사용자를 확인해 보고 싶어서 사이드 프로젝트로 Dignify의 PM을 맡았습니다.
 - 근거 사례: Dignify에서 온보딩을 18단계에서 5단계로 줄이고, PostHog로 신규 사용자의 첫 하입 비율 변화를 확인했습니다(`dignify-onboarding`).
 - 연결 페이지: 없음 (App Store에서 "Dignify Music" 검색)
 
