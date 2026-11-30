@@ -56,7 +56,7 @@ export const funItems: FunItem[] = [
     poster: "/fun/3d-icon-studio.jpg",
     video: "/fun/3d-icon-studio.mp4",
     href: "https://ziikite.github.io/3d-icon-studio/",
-    title: { ko: "3D 아이콘을 만들고 각도·색을 바꾸는 스튜디오", en: "A studio for making 3D icons and changing their angle and color" },
+    title: { ko: "3D 아이콘 스튜디오", en: "3D Icon Studio" },
     meta: { ko: "AI · 웹 도구", en: "AI · Web tool" },
   },
   {
