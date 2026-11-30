@@ -34,14 +34,6 @@ export const funItems: FunItem[] = [
     meta: { ko: "AI · 이 사이트 오른쪽 아래", en: "AI · Bottom right of this site" },
   },
   {
-    id: "mole-dj",
-    categories: ["ai", "video"],
-    poster: "/fun/mole-dj.jpg",
-    video: "/fun/mole-dj.mp4",
-    title: { ko: "DJ가 된 Dignify 두더지", en: "The Dignify mole as a DJ" },
-    meta: { ko: "AI 영상 · Higgsfield · Dignify 캐릭터", en: "AI video · Higgsfield · Dignify character" },
-  },
-  {
     id: "dignify",
     categories: ["app"],
     poster: "/fun/dignify.jpg",
