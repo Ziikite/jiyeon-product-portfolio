@@ -12,8 +12,8 @@ export const project: Project = {
   coverImage: "/projects/cover/gm-ev-charging.svg",
   title: "Easing EV Charging Anxiety:\nCharging Reservations and a Rest Lounge",
   summary:
-    "We overturned our initial OTT-centered hypothesis and proposed an end-to-end charging journey linking reservations, real-time status, and a lounge — ranked first in the localization strategy review.",
-  heroMetric: { value: "1st", label: "Connected-car localization strategy review" },
+    "We overturned our initial OTT-centered hypothesis and proposed an end-to-end charging journey linking reservations, real-time status, and a lounge — recognized by executives for its business expansion potential.",
+  heroMetric: { value: "Recognized", label: "Executive review of business expansion potential" },
   metrics: [
     { value: "89%", label: "Positive on cost savings while charging" },
     { value: "5", label: "In-depth interviews with EV drivers" },

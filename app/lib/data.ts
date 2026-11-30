@@ -578,8 +578,8 @@ export const projects: Project[] = [
     coverImage: "/projects/cover/gm-ev-charging.svg",
     title: "전기차 충전의 불안함을 줄여주는\n충전 예약 및 휴식 라운지 서비스 UX",
     summary:
-      "OTT 시청 중심의 초기 가설을 뒤집고, 예약·실시간 상태·라운지를 잇는 종합 충전 여정을 제안해 현지화 전략 1위를 달성했습니다.",
-    heroMetric: { value: "1위", label: "커넥티드카 현지화 전략 평가" },
+      "OTT 시청 중심의 초기 가설을 뒤집고, 예약·실시간 상태·라운지를 잇는 종합 충전 여정을 제안해 임원진으로부터 비즈니스 확장 가능성을 인증받았습니다.",
+    heroMetric: { value: "인증", label: "임원진 비즈니스 확장 가능성 평가" },
     metrics: [
       { value: "89%", label: "충전 중 경제성에 대한 긍정 응답" },
       { value: "5명", label: "전기차 운전자 심층 인터뷰" },
