@@ -80,7 +80,7 @@ export const project: Project = {
     },
     {
       label: "08 · Outcome",
-      heading: "Ranked first in connected-car localization strategy",
+      heading: "Recognized by executives for its business expansion potential",
       body:
         "We presented the final UX design to the CEO and executives: beyond better charging reservations and entertainment, it turned the charging station into a place to enjoy, like a pop-up store. Through the interviews we found that the original plan centered on OTT and didn't fully reflect users' real needs. Rather than starting over, we evolved the existing plan — splitting the flow into before and after charging and dividing the work among the team — which let us develop a more refined UX. When we interviewed with a low-fi prototype, participants said it was hard to picture the service. To fix this, we made sketches, a 3D prototype, and a video for the interviews. As a result, participants said they could focus on the service and gave more immersive feedback, as if they had experienced it themselves.",
       list: [

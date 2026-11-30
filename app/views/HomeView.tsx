@@ -23,10 +23,6 @@ export default function HomeView({ locale }: { locale: Locale }) {
 
       <section className="block" id="work">
         <div className="wrap">
-          <div className="block-head">
-            <h2>Project</h2>
-          </div>
-
           <div className="gallery-grid">
             {projects.map((project) => (
               <Link className="gallery-card" href={localePath(locale, `/projects/${project.slug}`)} key={project.slug}>

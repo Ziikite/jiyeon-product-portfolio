@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from "react";
 export type Box = { x: number; y: number; w: number; h: number; delay: number };
 export type Leader = { d: string; delay: number };
 export type Dot = { cx: number; cy: number; delay: number };
-export type Chip = { text: string; x: number; y: number; delay: number };
+// center: x is the chip's horizontal centre (e.g. a box/leader centre) instead of its left edge.
+export type Chip = { text: string; x: number; y: number; delay: number; center?: boolean };
 
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
@@ -58,9 +59,11 @@ export default function AnnotatedScreen({
       el.querySelectorAll<HTMLElement>(".sv-chip").forEach((chip) => {
         chip.style.marginLeft = "";
         chip.style.marginTop = "";
-        const overflow = chip.offsetLeft + chip.offsetWidth - el.clientWidth;
-        const shift = overflow > 0 ? overflow : 0;
-        const r = { left: chip.offsetLeft - shift, right: chip.offsetLeft - shift + chip.offsetWidth, top: chip.offsetTop, bottom: chip.offsetTop + chip.offsetHeight };
+        // Centred chips are pulled back by half their width in CSS (`translate`), which offsetLeft ignores.
+        const left = chip.offsetLeft - (chip.dataset.center !== undefined ? chip.offsetWidth / 2 : 0);
+        const overflow = left + chip.offsetWidth - el.clientWidth;
+        const shift = overflow > 0 ? overflow : left < 0 ? left : 0;
+        const r = { left: left - shift, right: left - shift + chip.offsetWidth, top: chip.offsetTop, bottom: chip.offsetTop + chip.offsetHeight };
         const hit = placed.find((p) => r.left < p.right + 6 && r.right > p.left - 6 && r.top < p.bottom && r.bottom > p.top);
         if (shift) chip.style.marginLeft = `${-shift}px`;
         if (hit) {
@@ -101,7 +104,7 @@ export default function AnnotatedScreen({
         </svg>
 
         {chips.map((c, i) => (
-          <span key={i} className="sv-chip" style={{ left: pct(c.x, width), top: pct(c.y, height), ...delay(c.delay) }}>
+          <span key={i} className="sv-chip" data-center={c.center ? "" : undefined} style={{ left: pct(c.x, width), top: pct(c.y, height), ...delay(c.delay) }}>
             {c.text}
           </span>
         ))}

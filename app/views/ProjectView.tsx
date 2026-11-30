@@ -42,6 +42,8 @@ import Solution2EV from "@/app/components/Solution2EV";
 import Solution3EV from "@/app/components/Solution3EV";
 import OutcomeEV from "@/app/components/OutcomeEV";
 import AppendixEV from "@/app/components/AppendixEV";
+import ProjectMarquee from "@/app/components/ProjectMarquee";
+import ImageLightbox from "@/app/components/ImageLightbox";
 import { getContent } from "@/app/lib/content";
 import { glnHighlights } from "@/app/lib/en/gln-faq";
 import { localePath, ui, type Locale } from "@/app/lib/i18n";
@@ -284,7 +286,10 @@ export default function ProjectView({ slug, locale }: { slug: string; locale: Lo
           <h4>{next.title.replace("\n", " ")}</h4>
         </Link>
       </nav>
+
+      <ProjectMarquee projects={projects} currentSlug={project.slug} locale={locale} />
       </div>
+      <ImageLightbox key={project.slug} />
     </main>
   );
 }

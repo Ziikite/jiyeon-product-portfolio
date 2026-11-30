@@ -68,8 +68,8 @@ export default function Solution1EV({ locale = "ko" }: { locale?: Locale }) {
           { cx: 1440, cy: 280, delay: 2.1 },
         ]}
         chips={[
-          { text: t.chips[0], x: 400, y: 30, delay: 0.2 },
-          { text: t.chips[1], x: 1300, y: 200, delay: 1.5 },
+          { text: t.chips[0], x: 530, y: 30, delay: 0.2, center: true },
+          { text: t.chips[1], x: 1440, y: 200, delay: 1.5, center: true },
         ]}
       />
       <div className="s1-notes">
