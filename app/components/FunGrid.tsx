@@ -8,12 +8,35 @@ import { localePath } from "@/app/lib/i18n";
 
 // Masonry of side projects (CSS columns) with category chips on top.
 // Clips autoplay muted on loop only while on screen; with reduced motion they stay on the poster.
-// The JiyeonPT card shows the real orb, following the pointer inside its own card.
+// The JiyeonPT card shows the real orb, always moving: the light glides along a slow loop on its own
+// (the same --px/--py the pointer drives elsewhere) and the blobs drift at the faster "thinking" pace.
+// Runs only while the card is on screen; reduced motion keeps it still.
 function FunOrb() {
   const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const orb = ref.current?.querySelector<HTMLElement>(".ai-orb");
+    if (!orb || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = (now - start) / 1000;
+      orb.style.setProperty("--px", (Math.sin(t * 0.9) * 0.9).toFixed(4));
+      orb.style.setProperty("--py", (Math.sin(t * 0.7 + 1.2) * 0.8).toFixed(4));
+      frame = requestAnimationFrame(tick);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      frame = entry.isIntersecting ? requestAnimationFrame(tick) : 0;
+    });
+    observer.observe(orb);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   return (
     <span ref={ref} className="fun-orb" aria-hidden="true">
-      <AIOrb size={190} track areaRef={ref} />
+      <AIOrb size={190} thinking />
     </span>
   );
 }

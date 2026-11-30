@@ -30,7 +30,7 @@ export const funItems: FunItem[] = [
     categories: ["ai", "web"],
     orb: true,
     href: "/",
-    title: { ko: "포트폴리오를 읽고 답하는 AI, 지연PT", en: "JiyeonPT, an AI that answers from my portfolio" },
+    title: { ko: "김지연 LLM, 지연PT", en: "Jiyeon Kim LLM, JiyeonPT" },
     meta: { ko: "AI · 이 사이트 오른쪽 아래", en: "AI · Bottom right of this site" },
   },
   {
