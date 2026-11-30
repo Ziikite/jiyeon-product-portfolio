@@ -2,14 +2,15 @@ import type { Locale } from "@/app/lib/i18n";
 
 // Fun page: side projects, small apps and things made with AI.
 // To add one: drop a short looping clip (mp4) + its first frame (jpg) in public/fun/ and add an entry here.
-// `video` is optional — without it the poster image is shown as a still.
+// `video` is optional — without it the poster image is shown as a still. `orb` shows the site's live AI orb.
 export type FunCategory = "ai" | "video" | "web" | "app";
 
 export type FunItem = {
   id: string;
   categories: FunCategory[];
-  poster: string;
+  poster?: string;
   video?: string;
+  orb?: boolean; // render the live AI orb instead of an image/video
   href?: string; // external link; omit when there is no public page
   title: Record<Locale, string>;
   meta: Record<Locale, string>;
@@ -27,8 +28,7 @@ export const funItems: FunItem[] = [
   {
     id: "jiyeon-pt",
     categories: ["ai", "web"],
-    poster: "/fun/jiyeon-pt.jpg",
-    video: "/fun/jiyeon-pt.mp4",
+    orb: true,
     href: "/",
     title: { ko: "포트폴리오를 읽고 답하는 AI, 지연PT", en: "JiyeonPT, an AI that answers from my portfolio" },
     meta: { ko: "AI · 이 사이트 오른쪽 아래", en: "AI · Bottom right of this site" },

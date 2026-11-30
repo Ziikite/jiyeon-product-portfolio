@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AIOrb from "@/app/components/AIOrb";
 import { funCategories, funItems, type FunCategory, type FunItem } from "@/app/lib/fun";
 import { useLocale } from "@/app/lib/LocaleContext";
 import { localePath } from "@/app/lib/i18n";
 
 // Masonry of side projects (CSS columns) with category chips on top.
 // Clips autoplay muted on loop only while on screen; with reduced motion they stay on the poster.
+// The JiyeonPT card shows the real orb, following the pointer inside its own card.
+function FunOrb() {
+  const ref = useRef<HTMLSpanElement>(null);
+  return (
+    <span ref={ref} className="fun-orb" aria-hidden="true">
+      <AIOrb size={190} track areaRef={ref} />
+    </span>
+  );
+}
+
 function FunVideo({ item }: { item: FunItem }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -52,7 +63,9 @@ export default function FunGrid() {
           const body = (
             <>
               <span className="fun-media">
-                {item.video ? (
+                {item.orb ? (
+                  <FunOrb />
+                ) : item.video ? (
                   <FunVideo item={item} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
