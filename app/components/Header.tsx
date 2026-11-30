@@ -14,11 +14,11 @@ export default function Header({ locale }: { locale: Locale }) {
         </Link>
         <nav className="nav-links" aria-label={t.mainNav}>
           <Link href={localePath(locale, "/#work")}>Work</Link>
-          <Link href={localePath(locale, "/fun")}>Fun</Link>
           <Link href={localePath(locale, "/about")}>About</Link>
           <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
             Resume
           </a>
+          <Link href={localePath(locale, "/fun")}>Fun</Link>
           <a className="nav-contact" href={`mailto:${profile.email}`}>
             Let&apos;s talk ↗
           </a>
